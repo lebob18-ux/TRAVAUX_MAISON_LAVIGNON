@@ -1096,38 +1096,54 @@ res = await supabaseClient
             return;
         }
 
-// Notification Telegram uniquement pour une nouvelle tâche
-if (!id) {
 
-    const dateEcheance = payload.due_date
-        ? new Date(payload.due_date + "T00:00:00").toLocaleDateString("fr-FR")
-        : "Non définie";
+        // Telegram uniquement lors de la création
+        if (!id) {
+            try {
+                const { data: sessionData, error: sessionError } =
+                    await supabaseClient.auth.getSession();
 
-    const message =
-        "🏠 NOUVELLE TÂCHE — TRAVAUX MAISON\n\n" +
-        "📌 " + payload.title + "\n" +
-        "📊 Statut : " + payload.status + "\n" +
-        "⚡ Priorité : " + payload.priority + "\n" +
-        "📅 Échéance : " + dateEcheance +
-        (payload.description
-            ? "\n\n📝 " + payload.description
-            : "");
+                if (sessionError) throw sessionError;
 
-    const { error: notificationError } =
-        await supabaseClient.functions.invoke(
-            "mt-telegram-notify",
-            {
-                body: { message }
+                if (!sessionData.session) {
+                    throw new Error("Aucune session Supabase active.");
+                }
+
+                const dateEcheance = payload.due_date
+                    ? new Date(payload.due_date + "T00:00:00").toLocaleDateString("fr-FR")
+                    : "Non définie";
+
+                const message =
+                    "🏠 NOUVELLE TÂCHE — TRAVAUX MAISON\n\n" +
+                    "📌 " + payload.title + "\n" +
+                    "📊 Statut : " + payload.status + "\n" +
+                    "⚡ Priorité : " + payload.priority + "\n" +
+                    "📅 Échéance : " + dateEcheance +
+                    (payload.description
+                        ? "\n\n📝 " + payload.description
+                        : "");
+
+                const { data, error } =
+                    await supabaseClient.functions.invoke(
+                        "mt-telegram-notify",
+                        { body: { message } }
+                    );
+
+                if (error) {
+                    console.error("Erreur Telegram :", error);
+                    throw error;
+                }
+
+                console.log("Telegram :", data);
+
+            } catch (notificationError) {
+                console.error(
+                    "ÉCHEC NOTIFICATION TELEGRAM :",
+                    notificationError
+                );
             }
-        );
+        }
 
-    if (notificationError) {
-        console.error(
-            "Erreur notification Telegram :",
-            notificationError
-        );
-    }
-}
 
         if (
             payload.status === STATUS.DONE &&
