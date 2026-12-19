@@ -1077,9 +1077,11 @@ async function saveTask(e) {
 
         } else {
 
-            res = await supabaseClient
-                .from('mt_tasks')
-                .insert([payload]);
+res = await supabaseClient
+    .from('mt_tasks')
+    .insert([payload])
+    .select()
+    .single();
         }
 
         if (res.error) {
@@ -1093,6 +1095,39 @@ async function saveTask(e) {
 
             return;
         }
+
+// Notification Telegram uniquement pour une nouvelle tâche
+if (!id) {
+
+    const dateEcheance = payload.due_date
+        ? new Date(payload.due_date + "T00:00:00").toLocaleDateString("fr-FR")
+        : "Non définie";
+
+    const message =
+        "🏠 NOUVELLE TÂCHE — TRAVAUX MAISON\n\n" +
+        "📌 " + payload.title + "\n" +
+        "📊 Statut : " + payload.status + "\n" +
+        "⚡ Priorité : " + payload.priority + "\n" +
+        "📅 Échéance : " + dateEcheance +
+        (payload.description
+            ? "\n\n📝 " + payload.description
+            : "");
+
+    const { error: notificationError } =
+        await supabaseClient.functions.invoke(
+            "mt-telegram-notify",
+            {
+                body: { message }
+            }
+        );
+
+    if (notificationError) {
+        console.error(
+            "Erreur notification Telegram :",
+            notificationError
+        );
+    }
+}
 
         if (
             payload.status === STATUS.DONE &&
