@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "chantier-retroplanning-v1";
+const CACHE_NAME = "chantier-retroplanning-v2";
 
 const APP_FILES = [
   "./",
@@ -7,41 +7,45 @@ const APP_FILES = [
   "./manifest.webmanifest"
 ];
 
-// Installation et mise en cache de l'application
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_FILES))
+      .then(async (cache) => {
+        for (const file of APP_FILES) {
+          const response = await fetch(file, { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("Fichier introuvable : " + file);
+          }
+          await cache.put(file, response);
+        }
+      })
       .then(() => self.skipWaiting())
   );
 });
 
-// Activation
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
+    caches.keys()
+      .then((keys) => Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key.startsWith("chantier-retroplanning-") && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
-// Gestion du cache
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-
   if (url.origin !== self.location.origin) return;
 
   if (event.request.mode === "navigate") {
     event.respondWith(
-      fetch(event.request).catch(() =>
-        caches.match("./index.html")
-      )
+      fetch(event.request)
+        .then((response) => response)
+        .catch(() => caches.match("./index.html"))
     );
   }
 });
