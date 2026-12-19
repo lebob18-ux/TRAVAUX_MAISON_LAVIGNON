@@ -1100,14 +1100,7 @@ res = await supabaseClient
         // Telegram uniquement lors de la création
         if (!id) {
             try {
-                const { data: sessionData, error: sessionError } =
-                    await supabaseClient.auth.getSession();
 
-                if (sessionError) throw sessionError;
-
-                if (!sessionData.session) {
-                    throw new Error("Aucune session Supabase active.");
-                }
 
                 const dateEcheance = payload.due_date
                     ? new Date(payload.due_date + "T00:00:00").toLocaleDateString("fr-FR")
