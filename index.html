@@ -1,10 +1,13 @@
-# Chantier & Rétro-Planning — Version corrigée
-
-```html
 <!DOCTYPE html>
 <html lang="fr" class="h-full">
 <head>
     <meta charset="UTF-8">
+    
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#123b78">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chantier & Rétro-Planning</title>
 
@@ -1165,6 +1168,16 @@ function switchTab(tabName) {
         "px-4 py-2 rounded-lg text-sm font-medium transition-all bg-brand-600 text-white shadow";
 }
 
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("PWA : service worker activé"))
+      .catch(error => console.error("Erreur PWA :", error));
+  });
+}
 </script>
 
 </body>
