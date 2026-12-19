@@ -307,24 +307,27 @@
 // CONFIGURATION SUPABASE APP AUTRE
 // ======================================================
 
+
 const SUPABASE_URL = 'https://owtqtwktvrkblvzzpezz.supabase.co';
 
 const SUPABASE_ANON_KEY = 'sb_publishable_zxwuWmbs7I7oJTfVnV2v2w_qvAe8bWU';
 
 let supabaseClient = null;
 
-supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY,
-    {
-        db: {
-            schema: 'travaux_maison_lavignon'
+try {
+    supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY,
+        {
+            db: {
+                schema: 'travaux_maison_lavignon'
+            }
         }
-    }
-);
+    );
 } catch (e) {
     console.error("Erreur d'initialisation Supabase :", e);
 }
+
 
 // ======================================================
 // DONNÉES
